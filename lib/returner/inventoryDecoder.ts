@@ -44,7 +44,8 @@ const PROTECTED_FLAGS = new Set([
   "SoulBindOnUse",
   "Soulbound",
   "Unique",
-  "NoSell"
+  "NoSell",
+  "DeleteWarning"
 ]);
 
 export const inventoryCategoryReasons: Record<InventoryDecisionCategory, string> = {
@@ -344,6 +345,8 @@ export function buildInventoryDecoderReport(rawData: ReturnerRawData = {}, snaps
         quantity,
         rarity: details?.rarity,
         type: details?.type,
+        level: details?.level,
+        icon: details?.icon,
         category: classification.category,
         confidence: classification.confidence,
         reason: classification.reason,

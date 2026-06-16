@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, PackageCheck, Search, ShieldAlert } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
 import { inventoryCategoryReasons } from "@/lib/returner/inventoryDecoder";
+import { cn } from "@/lib/utils";
 import type {
   DecodedInventoryItem,
   Gw2InventoryItem,
@@ -35,6 +37,16 @@ const inventoryCategories: InventoryDecisionCategory[] = [
 ];
 
 const rarityOrder = ["Junk", "Basic", "Fine", "Masterwork", "Rare", "Exotic", "Ascended", "Legendary"];
+const rarityStyles: Record<string, { border: string; text: string; bg: string }> = {
+  Junk: { border: "border-stone-500/50", text: "text-stone-300", bg: "bg-stone-500/10" },
+  Basic: { border: "border-parchment/20", text: "text-parchment/78", bg: "bg-parchment/8" },
+  Fine: { border: "border-sky-400/50", text: "text-sky-300", bg: "bg-sky-400/10" },
+  Masterwork: { border: "border-emerald-400/50", text: "text-emerald-300", bg: "bg-emerald-400/10" },
+  Rare: { border: "border-amber-300/60", text: "text-amber-200", bg: "bg-amber-300/10" },
+  Exotic: { border: "border-orange-400/65", text: "text-orange-300", bg: "bg-orange-400/10" },
+  Ascended: { border: "border-pink-400/65", text: "text-pink-300", bg: "bg-pink-400/10" },
+  Legendary: { border: "border-violet-300/70", text: "text-violet-200", bg: "bg-violet-400/12" }
+};
 
 function buildFallbackDecoder(items: Array<Gw2InventoryItem & { details?: Gw2ItemDetails }> = [], insights: InventoryInsight[] = []): InventoryDecoderReport {
   const decodedItems: DecodedInventoryItem[] = items.map((item) => {
@@ -47,6 +59,8 @@ function buildFallbackDecoder(items: Array<Gw2InventoryItem & { details?: Gw2Ite
       quantity: item.count,
       rarity: item.details?.rarity,
       type: item.details?.type,
+      level: item.details?.level,
+      icon: item.details?.icon,
       category: insight?.category ?? "Review before deleting",
       confidence: insight?.confidence ?? "Low",
       reason: insight?.reason ?? "Item details are limited, so Adventurer's Codex recommends review, not deletion.",
@@ -101,8 +115,42 @@ function getCategoryTone(category: InventoryDecisionCategory) {
   return "blue" as const;
 }
 
+function getRarityStyle(rarity?: string) {
+  return rarity ? rarityStyles[rarity] ?? rarityStyles.Basic : rarityStyles.Basic;
+}
+
 function formatSources(item: DecodedInventoryItem) {
   return item.sources.map((source) => `${source.name} (${source.quantity})`).join(", ");
+}
+
+function stripMarkup(description?: string) {
+  return description?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+
+function ItemIcon({ item, size = "sm" }: { item: DecodedInventoryItem; size?: "sm" | "lg" }) {
+  const rarityStyle = getRarityStyle(item.rarity);
+  const dimension = size === "lg" ? 80 : 48;
+
+  return (
+    <div
+      className={cn(
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-midnight/70",
+        rarityStyle.border,
+        size === "lg" ? "h-20 w-20" : "h-12 w-12"
+      )}
+    >
+      {item.icon ? (
+        <Image src={item.icon} alt="" width={dimension} height={dimension} className="h-full w-full object-cover" unoptimized />
+      ) : (
+        <PackageCheck className={cn("text-parchment/38", size === "lg" ? "h-9 w-9" : "h-5 w-5")} aria-hidden />
+      )}
+      {item.quantity > 1 && size === "sm" && (
+        <span className="absolute bottom-0 right-0 rounded-tl bg-ink/90 px-1.5 py-0.5 text-[10px] font-semibold text-parchment">
+          {item.quantity > 999 ? "999+" : item.quantity}
+        </span>
+      )}
+    </div>
+  );
 }
 
 function SummaryCard({ label, value }: { label: string; value: string | number }) {
@@ -243,25 +291,33 @@ export function InventoryDecoder({ decoder, items = [], insights = [], compact =
         {visibleItems.length > 0 ? (
           visibleItems.map((item) => {
             const expanded = expandedIds.includes(item.id);
+            const rarityStyle = getRarityStyle(item.rarity);
+            const cleanDescription = stripMarkup(item.description);
 
             return (
-              <div key={item.id} className="rounded-md border border-parchment/10 bg-ink/34">
+              <div key={item.id} className={cn("rounded-md border bg-ink/34", item.highCaution ? rarityStyle.border : "border-parchment/10")}>
                 <button
                   type="button"
                   onClick={() => toggleExpanded(item.id)}
                   className="flex w-full flex-col gap-3 p-4 text-left transition hover:bg-parchment/5 lg:flex-row lg:items-start lg:justify-between"
                 >
                   <div className="flex min-w-0 gap-3">
-                    <span className="mt-1 text-parchment/48">{expanded ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}</span>
+                    <span className="mt-1 text-parchment/48">
+                      {expanded ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />}
+                    </span>
+                    <ItemIcon item={item} />
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-parchment">{item.itemName}</p>
                       <p className="mt-1 text-sm text-parchment/54">
-                        Qty {item.quantity.toLocaleString()} · {item.rarity ?? "Unknown rarity"} · {item.type ?? "Unknown type"}
+                        Qty {item.quantity.toLocaleString()} | {item.type ?? "Unknown type"} | {item.sources[0]?.name ?? "Unknown source"}
                       </p>
                       <p className="mt-1 text-xs text-parchment/45">{formatSources(item)}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 lg:justify-end">
+                    <span className={cn("inline-flex rounded-full border px-2.5 py-1 text-xs font-medium", rarityStyle.border, rarityStyle.bg, rarityStyle.text)}>
+                      {item.rarity ?? "Unknown rarity"}
+                    </span>
                     <StatusBadge tone={getCategoryTone(item.category)}>{item.category}</StatusBadge>
                     <StatusBadge tone={item.confidence === "High" ? "green" : item.confidence === "Medium" ? "blue" : "neutral"}>
                       {item.confidence} confidence
@@ -270,20 +326,53 @@ export function InventoryDecoder({ decoder, items = [], insights = [], compact =
                 </button>
 
                 {expanded && (
-                  <div className="border-t border-parchment/10 px-4 pb-4 pt-3 text-sm leading-6 text-parchment/62">
-                    <p>{item.reason}</p>
-                    {item.description && <p className="mt-2 text-parchment/48">{item.description}</p>}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {item.sources.map((itemSource) => (
-                        <StatusBadge key={`${item.id}-${itemSource.sourceType}-${itemSource.name}`} tone="neutral">
-                          {itemSource.sourceType}: {itemSource.name} x{itemSource.quantity}
-                        </StatusBadge>
-                      ))}
-                      {item.flags.slice(0, 5).map((flag) => (
-                        <StatusBadge key={`${item.id}-${flag}`} tone="gold">
-                          {flag}
-                        </StatusBadge>
-                      ))}
+                  <div className="border-t border-parchment/10 px-4 pb-4 pt-4">
+                    <div className="grid gap-4 md:grid-cols-[auto_1fr]">
+                      <ItemIcon item={item} size="lg" />
+                      <div className="min-w-0">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div>
+                            <h3 className="text-lg font-semibold text-parchment">{item.itemName}</h3>
+                            <p className="mt-1 text-sm text-parchment/54">
+                              {item.rarity ?? "Unknown rarity"} | {item.type ?? "Unknown type"} | Level{" "}
+                              {typeof item.level === "number" ? item.level : "unknown"} | Quantity {item.quantity.toLocaleString()}
+                            </p>
+                          </div>
+                          <StatusBadge tone={item.highCaution ? "gold" : "green"}>
+                            {item.highCaution ? "High caution" : "Lower concern"}
+                          </StatusBadge>
+                        </div>
+
+                        {cleanDescription && <p className="mt-3 text-sm leading-6 text-parchment/54">{cleanDescription}</p>}
+
+                        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                          <div className="rounded-md border border-parchment/10 bg-midnight/45 p-3">
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-umber">Codex explanation</p>
+                            <p className="mt-2 text-sm leading-6 text-parchment/64">{item.reason}</p>
+                          </div>
+                          <div className="rounded-md border border-ember/22 bg-ember/10 p-3">
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ember">Conservative recommendation</p>
+                            <p className="mt-2 text-sm leading-6 text-parchment/68">
+                              {item.highCaution
+                                ? "Do not delete casually. Review this item in-game, especially if it is bound, valuable, unique, or tied to unlocks."
+                                : "Review later when you are calm. Adventurer's Codex does not automate selling, deleting, or inventory actions."}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {item.sources.map((itemSource) => (
+                            <StatusBadge key={`${item.id}-${itemSource.sourceType}-${itemSource.name}`} tone="neutral">
+                              {itemSource.sourceType}: {itemSource.name} x{itemSource.quantity}
+                            </StatusBadge>
+                          ))}
+                          {item.flags.map((flag) => (
+                            <StatusBadge key={`${item.id}-${flag}`} tone="gold">
+                              {flag}
+                            </StatusBadge>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

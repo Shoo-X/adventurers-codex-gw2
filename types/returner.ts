@@ -40,6 +40,8 @@ export type DecodedInventoryItem = {
   quantity: number;
   rarity?: Gw2ItemDetails["rarity"];
   type?: string;
+  level?: number;
+  icon?: string;
   category: InventoryDecisionCategory;
   confidence: InventoryConfidence;
   reason: string;
