@@ -62,6 +62,23 @@ No environment variables are required for the current MVP.
 
 The app calls the public Guild Wars 2 API directly from the browser when the user enters a key. Mock mode works without any key.
 
+## Real GW2 API Usage
+
+When a user enters a Guild Wars 2 API key, the app validates it with `/v2/tokeninfo`, shows the key name and permissions, then fetches the account data that the key allows. Missing permissions are handled gracefully and displayed on the dashboard instead of crashing the app.
+
+The dashboard builds a normalized account snapshot, runs the Returner Analysis Engine, and displays:
+
+- Account snapshot
+- Character recommendations
+- Conservative inventory decoder preview
+- Top priorities
+- Tonight's session plan
+- Missing permission warnings
+
+## Mock Mode
+
+Mock mode is always available. Leave the API key field empty or clear the saved key to use demo data. This keeps the UI testable without a real Guild Wars 2 account or API key.
+
 ## Recommended GW2 API Permissions
 
 Create a read-only Guild Wars 2 API key with:
@@ -81,14 +98,23 @@ For the MVP, the user can optionally save an API key in browser local storage af
 
 Future versions should offer safer storage options, such as encrypted local storage or server-side encrypted key storage with explicit user consent.
 
+Security notes:
+
+- The full API key is not displayed after entry.
+- The UI masks keys when it references them.
+- API keys are not logged by the application code.
+- API keys should not be committed, pasted into issues, or included in screenshots.
+
 ## Current MVP Limitations
 
 - Returner analysis uses lightweight heuristics and mock-friendly logic.
 - Inventory decoding only previews a small set of items.
-- Wallet, achievement, mastery, build, equipment, and story analysis are not complete yet.
+- Wallet, achievement, material, equipment, and inventory data are partially analyzed when permissions allow.
+- World names, currency names, mastery names, build templates, and story journal analysis are not complete yet.
 - No database or multi-device sync.
 - No account history or long-term progress tracking.
 - No production authentication.
+- API keys are stored only in browser local storage for this MVP.
 
 ## Future Roadmap
 

@@ -1,75 +1,38 @@
-export type Gw2ApiTokenInfo = {
-  id: string;
-  name: string;
-  permissions: string[];
-  type?: "APIKey" | "Subtoken";
-  expires_at?: string | null;
-  issued_at?: string | null;
-  urls?: string[];
-};
+export type {
+  Gw2Account,
+  Gw2AchievementProgress,
+  Gw2ApiTokenInfo,
+  Gw2BankSlot,
+  Gw2Character,
+  Gw2EquipmentItem,
+  Gw2InventoryBag,
+  Gw2InventoryItem,
+  Gw2InventorySlot,
+  Gw2ItemDetails,
+  Gw2MaterialSlot,
+  Gw2TokenInfo,
+  Gw2WalletEntry
+} from "@/lib/gw2/types";
+export type {
+  AchievementSummary,
+  CharacterRecommendation,
+  GeneratedSessionPlan,
+  Gw2AccountSnapshot,
+  InventoryDecisionCategory,
+  InventoryInsight,
+  MaterialSummary,
+  NormalizedCharacterSummary,
+  ReturnerAvailableTime,
+  ReturnerPriorityAnalysis,
+  ReturnerRawData,
+  ReturnerReport,
+  ReturnerUserPreferences,
+  SessionPlanTask,
+  WalletSummary
+} from "@/types/returner";
 
-export type Gw2Account = {
-  id: string;
-  name: string;
-  age: number;
-  world: number;
-  guilds: string[];
-  created: string;
-  access: string[];
-  commander: boolean;
-  fractal_level: number;
-  daily_ap: number;
-  monthly_ap: number;
-  wvw_rank: number;
-};
-
-export type Gw2Character = {
-  name: string;
-  race: string;
-  gender: string;
-  profession: string;
-  level: number;
-  guild?: string | null;
-  age: number;
-  created: string;
-  deaths: number;
-  crafting: Array<{
-    discipline: string;
-    rating: number;
-    active: boolean;
-  }>;
-  equipmentTabs?: number;
-  buildTabs?: number;
-  bags?: Array<{
-    id: number;
-    size: number;
-    inventory: Gw2InventoryItem[];
-  }>;
-};
-
-export type Gw2InventoryItem = {
-  id: number;
-  count: number;
-  binding?: "Account" | "Character";
-  bound_to?: string;
-  charges?: number;
-  skin?: number;
-  upgrades?: number[];
-};
-
-export type Gw2ItemDetails = {
-  id: number;
-  name: string;
-  description?: string;
-  type: string;
-  rarity: "Junk" | "Basic" | "Fine" | "Masterwork" | "Rare" | "Exotic" | "Ascended" | "Legendary";
-  level: number;
-  vendor_value: number;
-  icon?: string;
-  flags: string[];
-  game_types: string[];
-  restrictions: string[];
-};
+import type { Gw2Account, Gw2ApiTokenInfo, Gw2Character, Gw2InventoryItem, Gw2ItemDetails } from "@/lib/gw2/types";
+import type { Gw2AccountSnapshot, ReturnerReport } from "@/types/returner";
 
 export type ReturnerProfile =
   | "years-away"
@@ -111,6 +74,8 @@ export type DashboardState = {
   account: Gw2Account;
   characters: Gw2Character[];
   inventoryPreview: Array<Gw2InventoryItem & { details?: Gw2ItemDetails }>;
+  accountSnapshot?: Gw2AccountSnapshot;
+  returnerReport?: ReturnerReport;
   profile: ReturnerProfile;
   playtime: PlaytimeOption;
   priorities: ReturnerPriority[];

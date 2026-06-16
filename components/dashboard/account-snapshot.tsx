@@ -1,11 +1,12 @@
 import { CalendarDays, Crown, Trophy, Users } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
-import type { Gw2Account } from "@/types";
+import type { Gw2Account, Gw2AccountSnapshot } from "@/types";
 
 type AccountSnapshotProps = {
   account: Gw2Account;
   mockMode: boolean;
+  snapshot?: Gw2AccountSnapshot;
 };
 
 function yearsSince(date: string) {
@@ -14,12 +15,12 @@ function yearsSince(date: string) {
   return Math.max(0, Math.floor(years));
 }
 
-export function AccountSnapshot({ account, mockMode }: AccountSnapshotProps) {
+export function AccountSnapshot({ account, mockMode, snapshot }: AccountSnapshotProps) {
   const stats = [
-    { label: "Account age", value: `${yearsSince(account.created)} years`, icon: CalendarDays },
-    { label: "Expansions", value: account.access.length.toString(), icon: Crown },
-    { label: "Fractal level", value: account.fractal_level.toString(), icon: Trophy },
-    { label: "Guilds", value: account.guilds.length.toString(), icon: Users }
+    { label: "Account age", value: `${yearsSince(snapshot?.created ?? account.created)} years`, icon: CalendarDays },
+    { label: "Expansions", value: (snapshot?.access.length ?? account.access.length).toString(), icon: Crown },
+    { label: "Inventory pressure", value: `${snapshot?.inventoryPressureScore ?? 0}/100`, icon: Trophy },
+    { label: "Characters", value: (snapshot?.characters.length ?? 0).toString(), icon: Users }
   ];
 
   return (
@@ -27,8 +28,8 @@ export function AccountSnapshot({ account, mockMode }: AccountSnapshotProps) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-parchment">{account.name}</h2>
-            <StatusBadge tone={mockMode ? "blue" : "green"}>{mockMode ? "Mock data" : "API connected"}</StatusBadge>
+            <h2 className="text-xl font-semibold text-parchment">{snapshot?.accountName ?? account.name}</h2>
+            <StatusBadge tone={mockMode ? "blue" : "green"}>{mockMode ? "Demo mode" : "Real account data"}</StatusBadge>
           </div>
           <p className="mt-2 text-sm text-parchment/60">
             Account snapshot for orientation. This is a map, not a judgment.

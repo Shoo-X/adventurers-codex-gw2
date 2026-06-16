@@ -1,10 +1,10 @@
 import { Target } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
-import type { ReturnerPriority } from "@/types";
+import type { ReturnerPriority, ReturnerPriorityAnalysis } from "@/types";
 
 type PriorityListProps = {
-  priorities: ReturnerPriority[];
+  priorities: Array<ReturnerPriority | ReturnerPriorityAnalysis>;
 };
 
 export function PriorityList({ priorities }: PriorityListProps) {
@@ -27,12 +27,14 @@ export function PriorityList({ priorities }: PriorityListProps) {
               <div>
                 <p className="text-sm font-semibold text-umber">Priority {index + 1}</p>
                 <h3 className="mt-1 font-semibold text-parchment">{priority.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-parchment/60">{priority.why}</p>
+                <p className="mt-2 text-sm leading-6 text-parchment/60">
+                  {"why" in priority ? priority.why : priority.reason}
+                </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <StatusBadge tone="blue">{priority.category}</StatusBadge>
                 <StatusBadge tone={priority.effort === "Low" ? "green" : "gold"}>{priority.effort} effort</StatusBadge>
-                <StatusBadge>{priority.confidence}%</StatusBadge>
+                <StatusBadge>{"confidence" in priority ? `${priority.confidence}${typeof priority.confidence === "number" ? "%" : ""}` : ""}</StatusBadge>
               </div>
             </div>
           </article>

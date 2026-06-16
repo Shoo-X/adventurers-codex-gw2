@@ -1,13 +1,14 @@
 import { Hammer, HeartPulse, Shield } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
-import type { Gw2Character } from "@/types";
+import type { CharacterRecommendation, Gw2Character } from "@/types";
 
 type CharacterCardsProps = {
   characters: Gw2Character[];
+  recommendations?: CharacterRecommendation[];
 };
 
-export function CharacterCards({ characters }: CharacterCardsProps) {
+export function CharacterCards({ characters, recommendations = [] }: CharacterCardsProps) {
   return (
     <SectionCard className="p-5">
       <div className="flex items-center justify-between gap-4">
@@ -30,6 +31,18 @@ export function CharacterCards({ characters }: CharacterCardsProps) {
               </div>
               <StatusBadge tone={character.level === 80 ? "green" : "neutral"}>{character.level === 80 ? "Ready" : "Leveling"}</StatusBadge>
             </div>
+            {recommendations.find((recommendation) => recommendation.characterName === character.name) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {recommendations
+                  .find((recommendation) => recommendation.characterName === character.name)
+                  ?.tags.slice(0, 3)
+                  .map((tag) => (
+                    <StatusBadge key={tag} tone="gold">
+                      {tag}
+                    </StatusBadge>
+                  ))}
+              </div>
+            )}
             <div className="mt-4 grid gap-2 text-sm text-parchment/62">
               <div className="flex items-center gap-2">
                 <HeartPulse className="h-4 w-4 text-ember" aria-hidden />
@@ -43,6 +56,11 @@ export function CharacterCards({ characters }: CharacterCardsProps) {
                 <Hammer className="h-4 w-4 text-umber" aria-hidden />
                 {character.crafting.map((craft) => `${craft.discipline} ${craft.rating}`).join(", ") || "No crafting data"}
               </div>
+              {recommendations.find((recommendation) => recommendation.characterName === character.name)?.suggestedNextAction && (
+                <p className="rounded-md bg-parchment/8 p-3 text-parchment/70">
+                  {recommendations.find((recommendation) => recommendation.characterName === character.name)?.suggestedNextAction}
+                </p>
+              )}
             </div>
           </article>
         ))}

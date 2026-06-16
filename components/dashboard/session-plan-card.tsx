@@ -1,13 +1,42 @@
-import Link from "next/link";
-import { ArrowRight, Clock3 } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Clock3 } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
-import type { SessionPlan } from "@/types";
+import { StatusBadge } from "@/components/status-badge";
+import { playtimeOptions } from "@/lib/returner/profiles";
+import { getCompletedSessionTaskIds, saveCompletedSessionTaskIds } from "@/lib/storage/local";
+import type { GeneratedSessionPlan, PlaytimeOption, SessionPlan } from "@/types";
 
 type SessionPlanCardProps = {
-  plan: SessionPlan;
+  plan?: SessionPlan;
+  reportPlan?: GeneratedSessionPlan;
+  playtime?: PlaytimeOption;
+  onPlaytimeChange?: (playtime: PlaytimeOption) => void;
 };
 
-export function SessionPlanCard({ plan }: SessionPlanCardProps) {
+export function SessionPlanCard({ plan, reportPlan, playtime, onPlaytimeChange }: SessionPlanCardProps) {
+  const [completedTaskIds, setCompletedTaskIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setCompletedTaskIds(getCompletedSessionTaskIds());
+  }, []);
+
+  function toggleTask(taskId: string) {
+    setCompletedTaskIds((currentTaskIds) => {
+      const nextTaskIds = currentTaskIds.includes(taskId)
+        ? currentTaskIds.filter((currentTaskId) => currentTaskId !== taskId)
+        : [...currentTaskIds, taskId];
+
+      saveCompletedSessionTaskIds(nextTaskIds);
+      return nextTaskIds;
+    });
+  }
+
+  const title = reportPlan?.title ?? plan?.title ?? "Tonight's play plan";
+  const summary = reportPlan?.summary ?? plan?.summary ?? "A focused session that rebuilds confidence.";
+  const legacySteps = plan?.steps ?? [];
+
   return (
     <SectionCard className="p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -17,27 +46,66 @@ export function SessionPlanCard({ plan }: SessionPlanCardProps) {
           </div>
           <div>
             <h2 className="text-xl font-semibold text-parchment">Tonight&apos;s play plan</h2>
-            <p className="mt-1 text-sm text-parchment/60">{plan.summary}</p>
+            <p className="mt-1 text-sm text-parchment/60">{summary}</p>
           </div>
         </div>
-        <Link href="/planner" className="inline-flex items-center gap-2 rounded-md bg-umber px-4 py-2 text-sm font-semibold text-ink transition hover:bg-parchment">
-          Open planner
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
+        {playtime && onPlaytimeChange && (
+          <div className="flex flex-wrap gap-2">
+            {playtimeOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => onPlaytimeChange(option.id)}
+                className={`rounded-full border px-3 py-2 text-sm transition ${
+                  playtime === option.id
+                    ? "border-umber/70 bg-umber/16 text-parchment"
+                    : "border-parchment/12 text-parchment/68 hover:border-parchment/28"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
+      <h3 className="mt-5 font-semibold text-parchment">{title}</h3>
       <div className="mt-5 grid gap-3">
-        {plan.steps.map((step) => (
-          <div key={step.id} className="rounded-md border border-parchment/10 bg-ink/34 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-semibold text-parchment">{step.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-parchment/58">{step.detail}</p>
+        {reportPlan
+          ? reportPlan.tasks.map((task) => (
+              <label key={task.id} className="rounded-md border border-parchment/10 bg-ink/34 p-4">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={completedTaskIds.includes(task.id)}
+                    onChange={() => toggleTask(task.id)}
+                    className="mt-1 h-4 w-4 accent-umber"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <h4 className="font-semibold text-parchment">{task.taskTitle}</h4>
+                      <div className="flex flex-wrap gap-2">
+                        <StatusBadge tone="blue">{task.timeBlock}</StatusBadge>
+                        <StatusBadge tone={task.confidence === "High" ? "green" : "gold"}>{task.confidence}</StatusBadge>
+                      </div>
+                    </div>
+                    <p className="mt-1 text-sm leading-6 text-parchment/58">{task.reason}</p>
+                    {task.warning && <p className="mt-2 text-xs text-umber">{task.warning}</p>}
+                  </div>
+                </div>
+              </label>
+            ))
+          : legacySteps.map((step) => (
+              <div key={step.id} className="rounded-md border border-parchment/10 bg-ink/34 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h4 className="font-semibold text-parchment">{step.title}</h4>
+                    <p className="mt-1 text-sm leading-6 text-parchment/58">{step.detail}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-parchment/8 px-3 py-1 text-sm text-parchment/70">{step.minutes}m</span>
+                </div>
               </div>
-              <span className="shrink-0 rounded-full bg-parchment/8 px-3 py-1 text-sm text-parchment/70">{step.minutes}m</span>
-            </div>
-          </div>
-        ))}
+            ))}
       </div>
     </SectionCard>
   );

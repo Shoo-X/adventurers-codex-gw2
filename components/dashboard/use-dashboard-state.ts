@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { createDashboardState } from "@/lib/returner/analysis";
-import { getDashboardState, saveDashboardState } from "@/lib/storage/local";
+import { buildDashboardData } from "@/lib/returner/dashboardData";
+import { clearApiKey, getApiKeyLocally, getDashboardState, saveDashboardState } from "@/lib/storage/local";
 import type { DashboardState, PlaytimeOption, ReturnerProfile } from "@/types";
 
 export function useDashboardState() {
   const [state, setState] = useState<DashboardState>(() => createDashboardState());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const storedState = getDashboardState();
@@ -21,19 +24,56 @@ export function useDashboardState() {
     setState(freshState);
   }, []);
 
-  function updateReturnerChoices(profile: ReturnerProfile, playtime: PlaytimeOption) {
-    const updatedState = createDashboardState({
-      ...state,
-      profile,
-      playtime
-    });
+  async function refreshDashboardData(options?: { profile?: ReturnerProfile; playtime?: PlaytimeOption; forceMock?: boolean }) {
+    setLoading(true);
+    setError("");
 
+    try {
+      const apiKey = options?.forceMock ? "" : getApiKeyLocally();
+      const updatedState = await buildDashboardData({
+        apiKey,
+        profile: options?.profile ?? state.profile,
+        playtime: options?.playtime ?? state.playtime,
+        tokenInfo: state.tokenInfo,
+        forceMock: options?.forceMock ?? !apiKey
+      });
+
+      saveDashboardState(updatedState);
+      setState(updatedState);
+    } catch {
+      setError("Returner Mode could not refresh account data. Check permissions, try again, or continue in demo mode.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateReturnerChoices(profile: ReturnerProfile, playtime: PlaytimeOption) {
+    await refreshDashboardData({
+      profile,
+      playtime,
+      forceMock: state.mockMode
+    });
+  }
+
+  async function clearStoredApiKey() {
+    clearApiKey();
+    await refreshDashboardData({
+      forceMock: true
+    });
+  }
+
+  function replaceState(updatedState: DashboardState) {
     saveDashboardState(updatedState);
     setState(updatedState);
   }
 
   return {
     state,
+    loading,
+    error,
+    clearStoredApiKey,
+    refreshDashboardData,
+    replaceState,
     updateReturnerChoices
   };
 }

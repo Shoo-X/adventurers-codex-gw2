@@ -6,19 +6,15 @@ import { CheckCircle2, KeyRound, Loader2, ShieldAlert, ShieldCheck } from "lucid
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
-import {
-  fetchAccount,
-  fetchCharacterInventory,
-  fetchCharacters,
-  fetchItemDetails,
-  validateApiKey
-} from "@/lib/gw2/api";
-import { createDashboardState } from "@/lib/returner/analysis";
+import { maskApiKey, validateApiKey } from "@/lib/gw2/api";
+import { buildDashboardData } from "@/lib/returner/dashboardData";
 import { playtimeOptions, returnerProfiles } from "@/lib/returner/profiles";
 import { saveApiKeyLocally, saveDashboardState } from "@/lib/storage/local";
 import type { Gw2ApiTokenInfo, PlaytimeOption, ReturnerProfile } from "@/types";
 
-const recommendedPermissions = ["account", "characters", "inventories", "progression", "wallet", "unlocks"];
+const requiredPermissions = ["account", "characters", "inventories", "progression", "wallet"];
+const optionalPermissions = ["unlocks", "builds"];
+const recommendedPermissions = [...requiredPermissions, ...optionalPermissions];
 
 export function ApiKeySetup() {
   const router = useRouter();
@@ -31,6 +27,11 @@ export function ApiKeySetup() {
   const [error, setError] = useState("");
 
   const permissions = useMemo(() => tokenInfo?.permissions ?? [], [tokenInfo]);
+  const missingRecommendedPermissions = useMemo(
+    () => recommendedPermissions.filter((permission) => !permissions.includes(permission)),
+    [permissions]
+  );
+  const maskedKey = useMemo(() => maskApiKey(apiKey), [apiKey]);
 
   async function handleValidate() {
     setStatus("validating");
@@ -57,36 +58,26 @@ export function ApiKeySetup() {
     }
 
     const trimmedKey = apiKey.trim();
-    let state = createDashboardState({
+    let state = await buildDashboardData({
+      apiKey: "",
       tokenInfo,
       profile,
       playtime,
-      mockMode
+      forceMock: true
     });
 
     if (trimmedKey && !mockMode) {
       try {
-        const [account, characters] = await Promise.all([fetchAccount(trimmedKey), fetchCharacters(trimmedKey)]);
-        const anchorCharacter = characters[0]?.name;
-        const inventory = anchorCharacter ? await fetchCharacterInventory(trimmedKey, anchorCharacter) : [];
-        const itemDetails = await fetchItemDetails(inventory.slice(0, 8).map((item) => item.id));
-        const inventoryPreview = inventory.slice(0, 8).map((item) => ({
-          ...item,
-          details: itemDetails.find((details) => details.id === item.id)
-        }));
-
-        state = createDashboardState({
+        state = await buildDashboardData({
+          apiKey: trimmedKey,
           tokenInfo,
-          account,
-          characters,
-          inventoryPreview,
           profile,
           playtime,
-          mockMode: false
+          forceMock: false
         });
       } catch {
         setStatus("invalid");
-        setError("The key validated, but account data could not be loaded. Check that account, characters, and inventories permissions are enabled.");
+        setError("The key validated, but account data could not be loaded. Check permissions and try again, or continue in mock mode.");
         return;
       }
     }
@@ -95,11 +86,13 @@ export function ApiKeySetup() {
     router.push("/dashboard");
   }
 
-  function continueMockMode() {
-    const state = createDashboardState({
+  async function continueMockMode() {
+    setStatus("building");
+    const state = await buildDashboardData({
+      apiKey: "",
       profile,
       playtime,
-      mockMode: true
+      forceMock: true
     });
 
     saveDashboardState(state);
@@ -189,7 +182,11 @@ export function ApiKeySetup() {
                   <CheckCircle2 className="h-5 w-5" aria-hidden />
                   <p className="font-semibold">Key validated</p>
                 </div>
-                <p className="mt-2 text-sm text-parchment/64">Available permissions are shown below. The key itself is not displayed.</p>
+                <div className="mt-2 space-y-1 text-sm text-parchment/64">
+                  {tokenInfo?.name && <p>Key name: {tokenInfo.name}</p>}
+                  {maskedKey && <p>Saved/displayed as: {maskedKey}</p>}
+                  <p>Available permissions are shown below. The full key is not displayed.</p>
+                </div>
               </div>
             )}
           </div>
@@ -245,13 +242,21 @@ export function ApiKeySetup() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {recommendedPermissions.map((permission) => {
                   const available = permissions.includes(permission);
+                  const optional = optionalPermissions.includes(permission);
                   return (
-                    <StatusBadge key={permission} tone={available || !tokenInfo ? "green" : "neutral"}>
+                    <StatusBadge key={permission} tone={available || !tokenInfo ? "green" : optional ? "blue" : "neutral"}>
                       {permission}
+                      {optional ? " optional" : ""}
                     </StatusBadge>
                   );
                 })}
               </div>
+              {tokenInfo && missingRecommendedPermissions.length > 0 && (
+                <p className="mt-3 text-sm leading-6 text-parchment/58">
+                  Missing recommended permissions: {missingRecommendedPermissions.join(", ")}. The app will still use
+                  whatever data is available.
+                </p>
+              )}
             </div>
 
             <button

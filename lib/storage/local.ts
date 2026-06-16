@@ -2,6 +2,7 @@ import type { DashboardState } from "@/types";
 
 const API_KEY_STORAGE_KEY = "adventurers-codex-gw2-api-key";
 const DASHBOARD_STORAGE_KEY = "adventurers-codex-gw2-dashboard";
+const COMPLETED_SESSION_TASKS_KEY = "adventurers-codex-gw2-completed-session-tasks";
 
 function canUseStorage() {
   return typeof window !== "undefined" && Boolean(window.localStorage);
@@ -55,5 +56,33 @@ export function getDashboardState(): DashboardState | null {
   } catch {
     window.localStorage.removeItem(DASHBOARD_STORAGE_KEY);
     return null;
+  }
+}
+
+export function saveCompletedSessionTaskIds(taskIds: string[]) {
+  if (!canUseStorage()) {
+    return;
+  }
+
+  window.localStorage.setItem(COMPLETED_SESSION_TASKS_KEY, JSON.stringify(Array.from(new Set(taskIds))));
+}
+
+export function getCompletedSessionTaskIds(): string[] {
+  if (!canUseStorage()) {
+    return [];
+  }
+
+  const rawTaskIds = window.localStorage.getItem(COMPLETED_SESSION_TASKS_KEY);
+
+  if (!rawTaskIds) {
+    return [];
+  }
+
+  try {
+    const parsedTaskIds = JSON.parse(rawTaskIds);
+    return Array.isArray(parsedTaskIds) ? parsedTaskIds.filter((taskId): taskId is string => typeof taskId === "string") : [];
+  } catch {
+    window.localStorage.removeItem(COMPLETED_SESSION_TASKS_KEY);
+    return [];
   }
 }
