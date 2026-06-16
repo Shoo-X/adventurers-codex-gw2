@@ -9,8 +9,21 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Adventurer's Codex for Guild Wars 2",
-  description: "Returner Mode companion dashboard for Guild Wars 2 players."
+  metadataBase: new URL("https://adventurers-codex-gw2.vercel.app"),
+  title: {
+    default: "Adventurer's Codex for Guild Wars 2: Returner Mode",
+    template: "%s | Adventurer's Codex"
+  },
+  description:
+    "A read-only Guild Wars 2 returner companion that explains your account, characters, inventory, priorities, and next session plan.",
+  openGraph: {
+    title: "Adventurer's Codex for Guild Wars 2: Returner Mode",
+    description:
+      "Know what you have. Know what it means. Know what to do next. A read-only companion dashboard for returning Guild Wars 2 players.",
+    url: "https://adventurers-codex-gw2.vercel.app",
+    siteName: "Adventurer's Codex for Guild Wars 2",
+    type: "website"
+  }
 };
 
 export default function RootLayout({

@@ -134,7 +134,7 @@ export function generateSessionPlan(profile: ReturnerProfile, playtime: Playtime
 }
 
 export function createDashboardState(
-  input?: Partial<Pick<DashboardState, "account" | "characters" | "inventoryPreview" | "tokenInfo" | "profile" | "playtime" | "mockMode">>
+  input?: Partial<Pick<DashboardState, "account" | "characters" | "inventoryPreview" | "inventoryDecoder" | "tokenInfo" | "profile" | "playtime" | "mockMode">>
 ): DashboardState {
   const base = buildMockAccountSnapshot();
   const profile = input?.profile ?? base.profile;

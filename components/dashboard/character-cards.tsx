@@ -20,7 +20,7 @@ export function CharacterCards({ characters, recommendations = [] }: CharacterCa
       </div>
 
       <div className="mt-5 grid gap-3 lg:grid-cols-3">
-        {characters.map((character) => (
+        {characters.length > 0 ? characters.map((character) => (
           <article key={character.name} className="rounded-md border border-parchment/10 bg-ink/34 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -63,7 +63,11 @@ export function CharacterCards({ characters, recommendations = [] }: CharacterCa
               )}
             </div>
           </article>
-        ))}
+        )) : (
+          <div className="rounded-md border border-parchment/10 bg-ink/34 p-4 text-sm text-parchment/66 lg:col-span-3">
+            No character data is available yet. Check the `characters` permission or continue with a conservative account plan.
+          </div>
+        )}
       </div>
     </SectionCard>
   );

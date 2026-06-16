@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Trash2 } from "lucide-react";
+import { Github, ShieldCheck, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
@@ -41,6 +41,30 @@ export function SettingsClient() {
                 <p>Does not read game memory, inspect packets, create macros, or interact with the game client.</p>
                 <p>Does not automate gameplay, movement, combat, inventory actions, trading, or chat.</p>
               </div>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard className="p-6">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ward/14 text-ward">
+              <Github className="h-5 w-5" aria-hidden />
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-parchment">Public demo feedback</h2>
+              <p className="mt-2 text-sm leading-6 text-parchment/62">
+                Found a bug or confusing flow? Open a GitHub issue, but do not include API keys, screenshots that show
+                keys, or private account details.
+              </p>
+              <a
+                href="https://github.com/Shoo-X/adventurers-codex-gw2/issues"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-md border border-parchment/16 px-4 py-3 font-semibold text-parchment transition hover:bg-umber/10"
+              >
+                <Github className="h-4 w-4" aria-hidden />
+                Report an issue on GitHub
+              </a>
             </div>
           </div>
         </SectionCard>

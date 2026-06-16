@@ -77,6 +77,54 @@ export const mockItems: Gw2ItemDetails[] = [
     flags: [],
     game_types: ["Pve"],
     restrictions: []
+  },
+  {
+    id: 24570,
+    name: "Shiny Bauble",
+    description: "Vendor trophy from older content. Low concern, but review before clearing a stack.",
+    type: "Trophy",
+    rarity: "Junk",
+    level: 0,
+    vendor_value: 30,
+    flags: [],
+    game_types: ["Pve"],
+    restrictions: []
+  },
+  {
+    id: 30684,
+    name: "Bowl of Sweet and Spicy Butternut Squash Soup",
+    description: "Food consumable that gives temporary combat bonuses.",
+    type: "Consumable",
+    rarity: "Fine",
+    level: 80,
+    vendor_value: 33,
+    flags: [],
+    game_types: ["Pve", "Wvw"],
+    restrictions: []
+  },
+  {
+    id: 79469,
+    name: "Caladbolg Orchida",
+    description: "Ascended weapon tied to a collection and character progression.",
+    type: "Weapon",
+    rarity: "Ascended",
+    level: 80,
+    vendor_value: 0,
+    flags: ["AccountBound", "NoSell", "Unique"],
+    game_types: ["Pve"],
+    restrictions: []
+  },
+  {
+    id: 36175,
+    name: "Mini Queen Jennah",
+    description: "Double-click to add this miniature to your account wardrobe.",
+    type: "MiniPet",
+    rarity: "Exotic",
+    level: 0,
+    vendor_value: 0,
+    flags: ["AccountBindOnUse"],
+    game_types: ["Pve"],
+    restrictions: []
   }
 ];
 
@@ -84,7 +132,11 @@ const sharedInventory: Gw2InventoryItem[] = [
   { id: 46747, count: 250, binding: "Account" },
   { id: 49424, count: 178, binding: "Account" },
   { id: 19721, count: 42 },
-  { id: 68620, count: 87 }
+  { id: 68620, count: 87 },
+  { id: 24570, count: 12 },
+  { id: 30684, count: 5 },
+  { id: 79469, count: 1, binding: "Account" },
+  { id: 999999, count: 1 }
 ];
 
 export const mockCharacters: Gw2Character[] = [
@@ -104,7 +156,10 @@ export const mockCharacters: Gw2Character[] = [
     ],
     equipmentTabs: 2,
     buildTabs: 3,
-    bags: [{ id: 8932, size: 20, inventory: sharedInventory }]
+    bags: [
+      { id: 8932, size: 20, inventory: sharedInventory },
+      { id: 8933, size: 18, inventory: [null, { id: 36175, count: 1 }, { id: 19721, count: 9 }] }
+    ]
   },
   {
     name: "Kestrel Gearwake",
@@ -122,7 +177,8 @@ export const mockCharacters: Gw2Character[] = [
     ],
     equipmentTabs: 2,
     buildTabs: 2,
-    bags: [{ id: 8932, size: 20, inventory: sharedInventory.slice(0, 3) }]
+    bags: [{ id: 8932, size: 20, inventory: sharedInventory.slice(0, 6) }],
+    equipment: [{ id: 79469, slot: "WeaponA1", binding: "Account", location: "Equipped" }]
   },
   {
     name: "Mira Dawnmender",
@@ -137,7 +193,7 @@ export const mockCharacters: Gw2Character[] = [
     crafting: [{ discipline: "Artificer", rating: 278, active: true }],
     equipmentTabs: 1,
     buildTabs: 1,
-    bags: [{ id: 8932, size: 18, inventory: sharedInventory.slice(1, 4) }]
+    bags: [{ id: 8932, size: 18, inventory: sharedInventory.slice(1, 8) }]
   }
 ];
 

@@ -12,16 +12,68 @@ import type {
 } from "@/types";
 
 export type InventoryDecisionCategory =
-  | "Keep"
+  | "High caution / do not delete casually"
   | "Review before deleting"
-  | "Likely safe to sell"
-  | "Store/material"
-  | "Gear/equipment"
-  | "Consumable"
-  | "Crafting material"
-  | "Currency-like item"
-  | "Collection/achievement-related"
+  | "Likely useful"
+  | "Gear and equipment"
+  | "Consumables"
+  | "Crafting materials"
+  | "Currency-like items"
+  | "Collection or achievement-related"
+  | "Junk / low concern"
   | "Unknown";
+
+export type InventoryConfidence = "Low" | "Medium" | "High";
+
+export type InventorySourceType = "Character inventory" | "Bank" | "Material storage" | "Equipped gear";
+
+export type InventoryItemSource = {
+  sourceType: InventorySourceType;
+  name: string;
+  quantity: number;
+};
+
+export type DecodedInventoryItem = {
+  id: string;
+  itemId: number;
+  itemName: string;
+  quantity: number;
+  rarity?: Gw2ItemDetails["rarity"];
+  type?: string;
+  category: InventoryDecisionCategory;
+  confidence: InventoryConfidence;
+  reason: string;
+  highCaution: boolean;
+  flags: string[];
+  sources: InventoryItemSource[];
+  description?: string;
+};
+
+export type InventoryDecoderSummary = {
+  totalItemsAnalyzed: number;
+  uniqueItems: number;
+  highCautionItems: number;
+  unknownItems: number;
+  inventoryPressureScore: number;
+};
+
+export type InventoryStartHereItem = {
+  id: string;
+  title: string;
+  reason: string;
+};
+
+export type InventoryDecoderReport = {
+  summary: InventoryDecoderSummary;
+  items: DecodedInventoryItem[];
+  categories: Array<{
+    category: InventoryDecisionCategory;
+    count: number;
+    quantity: number;
+    reason: string;
+  }>;
+  startHere: InventoryStartHereItem[];
+};
 
 export type ReturnerRawData = {
   tokenInfo?: Gw2TokenInfo;
@@ -82,7 +134,7 @@ export type InventoryInsight = {
   category: InventoryDecisionCategory;
   title: string;
   reason: string;
-  confidence: "Low" | "Medium" | "High";
+  confidence: InventoryConfidence;
   riskLevel: "Low" | "Medium" | "High";
 };
 

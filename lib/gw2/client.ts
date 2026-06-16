@@ -51,6 +51,14 @@ function normalizePath(path: string) {
   return `${GW2_API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function normalizeProxyPath(path: string) {
+  if (path.startsWith("http")) {
+    throw new Gw2ApiError("That Guild Wars 2 API request path is not allowed.", "unknown", 400);
+  }
+
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
 function buildGw2ApiError(status: number) {
   if (status === 401) {
     return new Gw2ApiError("That API key was not accepted. Check that it was copied correctly, or continue in mock mode.", "unauthorized", status);
@@ -75,8 +83,39 @@ function buildGw2ApiError(status: number) {
   return new Gw2ApiError("Guild Wars 2 API data could not be loaded right now.", "unknown", status);
 }
 
+async function fetchThroughAppRoute<T>(path: string, apiKey?: string): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch("/api/gw2", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        path: normalizeProxyPath(path),
+        apiKey: apiKey?.trim() || undefined
+      }),
+      cache: "no-store"
+    });
+  } catch {
+    throw new Gw2ApiError("The app could not reach its Guild Wars 2 API bridge. Check your connection or continue in mock mode.", "network");
+  }
+
+  if (!response.ok) {
+    throw buildGw2ApiError(response.status);
+  }
+
+  return response.json() as Promise<T>;
+}
+
 export async function gw2Fetch<T>(path: string, apiKey?: string): Promise<T> {
   const trimmedKey = apiKey?.trim();
+
+  if (typeof window !== "undefined") {
+    return fetchThroughAppRoute<T>(path, trimmedKey);
+  }
+
   const headers: HeadersInit = trimmedKey
     ? {
         Authorization: `Bearer ${trimmedKey}`

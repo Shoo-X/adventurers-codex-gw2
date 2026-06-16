@@ -28,11 +28,11 @@ function hasPermission(rawData: ReturnerRawData, permission: string) {
 }
 
 function countUsedSlots(character: Gw2Character) {
-  return character.bags?.reduce((total, bag) => total + bag.inventory.filter((slot) => Boolean(slot?.id)).length, 0) ?? 0;
+  return character.bags?.reduce((total, bag) => total + (bag?.inventory ?? []).filter((slot) => Boolean(slot?.id)).length, 0) ?? 0;
 }
 
 function countTotalSlots(character: Gw2Character) {
-  return character.bags?.reduce((total, bag) => total + bag.size, 0) ?? 0;
+  return character.bags?.reduce((total, bag) => total + (bag?.size ?? 0), 0) ?? 0;
 }
 
 function summarizeCharacter(character: Gw2Character): NormalizedCharacterSummary {

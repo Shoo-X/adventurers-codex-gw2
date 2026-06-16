@@ -17,7 +17,8 @@ export function MissingPermissions({ warnings }: MissingPermissionsProps) {
           <div>
             <h2 className="text-xl font-semibold text-parchment">Missing permissions</h2>
             <p className="mt-1 text-sm text-parchment/60">
-              Missing data will never crash the dashboard. Returner Mode simply narrows the advice.
+              Missing data will never crash the dashboard. Returner Mode simply narrows the advice and keeps unclear
+              sections conservative.
             </p>
           </div>
         </div>
@@ -32,7 +33,8 @@ export function MissingPermissions({ warnings }: MissingPermissionsProps) {
           ))
         ) : (
           <div className="rounded-md border border-moss/20 bg-moss/10 p-3 text-sm text-parchment/72">
-            No missing permission warnings for the currently loaded data.
+            No missing permission warnings for the currently loaded data. If a public demo visitor skips the API key,
+            mock data keeps the experience explorable.
           </div>
         )}
       </div>

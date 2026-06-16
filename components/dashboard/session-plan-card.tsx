@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock3 } from "lucide-react";
+import { Clock3, RefreshCcw } from "lucide-react";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
 import { playtimeOptions } from "@/lib/returner/profiles";
@@ -13,9 +13,12 @@ type SessionPlanCardProps = {
   reportPlan?: GeneratedSessionPlan;
   playtime?: PlaytimeOption;
   onPlaytimeChange?: (playtime: PlaytimeOption) => void;
+  onRegenerate?: () => void;
+  endNotes?: string;
+  onEndNotesChange?: (notes: string) => void;
 };
 
-export function SessionPlanCard({ plan, reportPlan, playtime, onPlaytimeChange }: SessionPlanCardProps) {
+export function SessionPlanCard({ plan, reportPlan, playtime, onPlaytimeChange, onRegenerate, endNotes, onEndNotesChange }: SessionPlanCardProps) {
   const [completedTaskIds, setCompletedTaskIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -50,21 +53,33 @@ export function SessionPlanCard({ plan, reportPlan, playtime, onPlaytimeChange }
           </div>
         </div>
         {playtime && onPlaytimeChange && (
-          <div className="flex flex-wrap gap-2">
-            {playtimeOptions.map((option) => (
+          <div className="grid gap-2">
+            <div className="flex flex-wrap gap-2">
+              {playtimeOptions.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onPlaytimeChange(option.id)}
+                  className={`rounded-full border px-3 py-2 text-sm transition ${
+                    playtime === option.id
+                      ? "border-umber/70 bg-umber/16 text-parchment"
+                      : "border-parchment/12 text-parchment/68 hover:border-parchment/28"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            {onRegenerate && (
               <button
-                key={option.id}
                 type="button"
-                onClick={() => onPlaytimeChange(option.id)}
-                className={`rounded-full border px-3 py-2 text-sm transition ${
-                  playtime === option.id
-                    ? "border-umber/70 bg-umber/16 text-parchment"
-                    : "border-parchment/12 text-parchment/68 hover:border-parchment/28"
-                }`}
+                onClick={onRegenerate}
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-parchment/16 px-3 py-2 text-sm font-semibold text-parchment transition hover:bg-umber/10"
               >
-                {option.label}
+                <RefreshCcw className="h-4 w-4" aria-hidden />
+                Regenerate plan
               </button>
-            ))}
+            )}
           </div>
         )}
       </div>
@@ -107,6 +122,22 @@ export function SessionPlanCard({ plan, reportPlan, playtime, onPlaytimeChange }
               </div>
             ))}
       </div>
+
+      {onEndNotesChange && (
+        <label className="mt-5 block">
+          <span className="text-sm font-semibold text-parchment">End-of-session notes</span>
+          <span className="mt-1 block text-sm text-parchment/55">
+            What did you finish? What confused you? What do you want to do next time?
+          </span>
+          <textarea
+            value={endNotes ?? ""}
+            onChange={(event) => onEndNotesChange(event.target.value)}
+            rows={5}
+            className="mt-3 w-full rounded-md border border-parchment/12 bg-ink/60 px-4 py-3 text-sm leading-6 text-parchment outline-none transition placeholder:text-parchment/34 focus:border-umber/70 focus:ring-2 focus:ring-umber/20"
+            placeholder="Example: Finished a short map loop. Still confused by old currencies. Next time: pick one mastery track."
+          />
+        </label>
+      )}
     </SectionCard>
   );
 }

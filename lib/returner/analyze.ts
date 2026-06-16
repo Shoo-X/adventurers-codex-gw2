@@ -1,9 +1,9 @@
 import { generateSessionPlan } from "@/lib/returner/sessionPlan";
+import { classifyInventoryItem, inventoryCategoryReasons } from "@/lib/returner/inventoryDecoder";
 import type { Gw2ItemDetails, PlaytimeOption } from "@/types";
 import type {
   CharacterRecommendation,
   Gw2AccountSnapshot,
-  InventoryDecisionCategory,
   InventoryInsight,
   NormalizedCharacterSummary,
   ReturnerPriorityAnalysis,
@@ -12,7 +12,6 @@ import type {
   SessionPlanTask
 } from "@/types/returner";
 
-const HIGH_VALUE_RARITIES = new Set(["Rare", "Exotic", "Ascended", "Legendary"]);
 const PROTECTED_FLAGS = new Set([
   "AccountBound",
   "SoulbindOnAcquire",
@@ -31,87 +30,6 @@ function hasProtectedFlag(item: Gw2ItemDetails) {
   return item.flags.some((flag) => PROTECTED_FLAGS.has(flag));
 }
 
-function isCurrencyLike(item: Gw2ItemDetails) {
-  const searchable = `${item.name} ${item.description ?? ""}`.toLowerCase();
-  return item.type === "Currency" || /token|coin|shard|writ|voucher|ticket|magnetite|gaeting|laurel/.test(searchable);
-}
-
-export function classifyInventoryItem(item: Gw2ItemDetails): InventoryDecisionCategory {
-  if (HIGH_VALUE_RARITIES.has(item.rarity) || hasProtectedFlag(item)) {
-    if (item.type === "CraftingMaterial") {
-      return "Crafting material";
-    }
-
-    if (item.type === "Armor" || item.type === "Weapon" || item.type === "Trinket" || item.type === "Back") {
-      return "Gear/equipment";
-    }
-
-    return "Review before deleting";
-  }
-
-  if (item.type === "CraftingMaterial") {
-    return "Crafting material";
-  }
-
-  if (item.type === "Armor" || item.type === "Weapon" || item.type === "Trinket" || item.type === "Back") {
-    return "Gear/equipment";
-  }
-
-  if (item.type === "Consumable" || item.type === "Food" || item.type === "Utility") {
-    return "Consumable";
-  }
-
-  if (isCurrencyLike(item)) {
-    return "Currency-like item";
-  }
-
-  if (item.type === "Trophy" && /collection|achievement|unlock|skin/.test(`${item.name} ${item.description ?? ""}`.toLowerCase())) {
-    return "Collection/achievement-related";
-  }
-
-  if (item.type === "Container") {
-    return "Review before deleting";
-  }
-
-  if ((item.rarity === "Junk" || item.rarity === "Basic") && item.vendor_value > 0 && !hasProtectedFlag(item)) {
-    return "Likely safe to sell";
-  }
-
-  if (item.type === "Bag" || item.type === "Gathering" || item.type === "Tool") {
-    return "Keep";
-  }
-
-  return "Review before deleting";
-}
-
-function getInventoryReason(item: Gw2ItemDetails, category: InventoryDecisionCategory) {
-  if (category === "Likely safe to sell") {
-    return "This is low-rarity, has vendor value, and does not show protective account-binding flags.";
-  }
-
-  if (category === "Crafting material" || category === "Store/material") {
-    return "Material-style items are usually better stored or reviewed later than sold under pressure.";
-  }
-
-  if (category === "Gear/equipment") {
-    return "Gear can matter for builds, skins, or character setup, so avoid deleting it during a returner pass.";
-  }
-
-  if (category === "Currency-like item") {
-    return "Currency-like items often belong to vendors, collections, or progression systems.";
-  }
-
-  if (category === "Collection/achievement-related") {
-    return "Collection and achievement items can be annoying to replace, so review them before deleting.";
-  }
-
-  if (HIGH_VALUE_RARITIES.has(item.rarity) || hasProtectedFlag(item)) {
-    return "This item is valuable, bound, or unclear enough that Returner Mode should not recommend deletion.";
-  }
-
-  return "This item needs a second look before any sell or delete decision.";
-}
-
 function buildInventoryInsights(snapshot: Gw2AccountSnapshot): InventoryInsight[] {
   const itemInsights = Object.values(snapshot.itemDetailsById).map((item) => {
     const category = classifyInventoryItem(item);
@@ -122,9 +40,12 @@ function buildInventoryInsights(snapshot: Gw2AccountSnapshot): InventoryInsight[
       itemName: item.name,
       category,
       title: `${item.name}: ${category}`,
-      reason: getInventoryReason(item, category),
-      confidence: category === "Likely safe to sell" ? "Medium" : "High",
-      riskLevel: category === "Likely safe to sell" ? "Low" : "Medium"
+      reason:
+        hasProtectedFlag(item) || category === "High caution / do not delete casually"
+          ? "This item is valuable, bound, or unclear enough that Returner Mode should not recommend deletion."
+          : inventoryCategoryReasons[category],
+      confidence: category === "Junk / low concern" ? "Medium" : "High",
+      riskLevel: category === "Junk / low concern" ? "Low" : "Medium"
     } satisfies InventoryInsight;
   });
 

@@ -1,10 +1,10 @@
 # Adventurer's Codex for Guild Wars 2: Returner Mode
 
-Adventurer's Codex is a production-quality MVP companion dashboard for returning Guild Wars 2 players who feel overwhelmed by old characters, inventory, currencies, achievements, and unfinished progression.
-
-The promise is simple:
+Adventurer's Codex is a read-only companion dashboard for returning Guild Wars 2 players who feel overwhelmed by old characters, inventory, currencies, achievements, and unfinished progression.
 
 > Know what you have. Know what it means. Know what to do next.
+
+Live demo placeholder: `https://adventurers-codex-gw2.vercel.app`
 
 ## Safety Boundaries
 
@@ -19,6 +19,12 @@ This project is intentionally not a bot, cheat, overlay, macro, or automation to
 - Treats API keys as sensitive even when read-only.
 - Does not log API keys or display stored keys.
 
+## Public Demo
+
+Public visitors can use **Demo Mode** without entering a real API key. Demo Mode uses mock Guild Wars 2 account data so the dashboard, inventory decoder, character recommendations, and session plan are explorable immediately.
+
+Real account mode validates a user-provided Guild Wars 2 API key with `/v2/tokeninfo`, then fetches only official API data that the key permits. Missing permissions narrow the dashboard instead of crashing it.
+
 ## Tech Stack
 
 - Next.js App Router
@@ -29,7 +35,7 @@ This project is intentionally not a bot, cheat, overlay, macro, or automation to
 - Mock GW2 data fallback
 - No database
 
-## Run Locally
+## Local Development
 
 Install dependencies:
 
@@ -56,28 +62,30 @@ npm run lint
 npm run build
 ```
 
+On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`:
+
+```bash
+npm.cmd run lint
+npm.cmd run build
+```
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full Vercel checklist.
+
+Vercel settings:
+
+- Framework preset: Next.js
+- Install command: `npm install`
+- Build command: `npm run build`
+- Output directory: Vercel-managed Next.js output
+- Environment variables: none required for the MVP
+
 ## Environment Variables
 
 No environment variables are required for the current MVP.
 
-The app calls the public Guild Wars 2 API directly from the browser when the user enters a key. Mock mode works without any key.
-
-## Real GW2 API Usage
-
-When a user enters a Guild Wars 2 API key, the app validates it with `/v2/tokeninfo`, shows the key name and permissions, then fetches the account data that the key allows. Missing permissions are handled gracefully and displayed on the dashboard instead of crashing the app.
-
-The dashboard builds a normalized account snapshot, runs the Returner Analysis Engine, and displays:
-
-- Account snapshot
-- Character recommendations
-- Conservative inventory decoder preview
-- Top priorities
-- Tonight's session plan
-- Missing permission warnings
-
-## Mock Mode
-
-Mock mode is always available. Leave the API key field empty or clear the saved key to use demo data. This keeps the UI testable without a real Guild Wars 2 account or API key.
+The browser sends Guild Wars 2 API requests to the app's local `/api/gw2` route. That server-side route then calls the official Guild Wars 2 API. Mock mode works without any key.
 
 ## Recommended GW2 API Permissions
 
@@ -88,39 +96,52 @@ Create a read-only Guild Wars 2 API key with:
 - `inventories`
 - `progression`
 - `wallet`
-- `unlocks`
+- `unlocks` optional
+- `builds` optional
 
-The current MVP can validate a key, show permissions, load account and character data when available, and fall back to mock mode.
+The app can still run with missing permissions. It will display warnings and keep affected sections conservative.
 
-## API Key Storage
+## API Key Storage Warning
 
-For the MVP, the user can optionally save an API key in browser local storage after a clear warning.
+For the MVP, users may optionally save a Guild Wars 2 API key in browser local storage after a warning.
 
-Future versions should offer safer storage options, such as encrypted local storage or server-side encrypted key storage with explicit user consent.
+Local storage is convenient for demos, but it is not encrypted. Future versions should offer encrypted local storage or server-side encrypted key handling with explicit consent.
 
 Security notes:
 
 - The full API key is not displayed after entry.
 - The UI masks keys when it references them.
 - API keys are not logged by the application code.
-- API keys should not be committed, pasted into issues, or included in screenshots.
+- Browser requests send keys only to this app's local GW2 API route, not as query strings.
+- Do not commit API keys.
+- Do not paste API keys into GitHub issues.
+- Do not include API keys in screenshots, videos, console logs, or public bug reports.
+
+## Report Issues
+
+Report public-demo issues here:
+
+https://github.com/Shoo-X/adventurers-codex-gw2/issues
+
+Do not include API keys, screenshots that reveal API keys, or private account details in reports.
 
 ## Current MVP Limitations
 
-- Returner analysis uses lightweight heuristics and mock-friendly logic.
-- Inventory decoding only previews a small set of items.
+- Returner analysis uses lightweight conservative heuristics.
+- Inventory decoding groups and explains items but does not perform in-game actions.
 - Wallet, achievement, material, equipment, and inventory data are partially analyzed when permissions allow.
 - World names, currency names, mastery names, build templates, and story journal analysis are not complete yet.
+- "What changed since you last played?" is static placeholder copy.
 - No database or multi-device sync.
 - No account history or long-term progress tracking.
 - No production authentication.
-- API keys are stored only in browser local storage for this MVP.
+- Notes, checklist state, and optional API key storage are browser-local only.
 
 ## Future Roadmap
 
 - Deeper GW2 API ingestion for wallet, materials, achievements, masteries, mounts, equipment, and builds.
-- Inventory classification with clear keep/sell/use/defer guidance.
-- Personalized returner reports with confidence levels and explanations.
+- More detailed inventory classification with clear keep/review/use/defer guidance.
+- Personalized returner paths for casual exploration, account progression, and endgame preparation.
 - Session planner that adapts to goals, expansions owned, story state, and available time.
 - Encrypted key storage options.
 - Exportable play plans.

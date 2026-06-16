@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookMarked, Compass, FileText, Home, KeyRound, Settings } from "lucide-react";
+import { BookMarked, Compass, FileText, Home, KeyRound, PackageSearch, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/setup", label: "API Key", icon: KeyRound },
   { href: "/dashboard", label: "Dashboard", icon: Compass },
+  { href: "/inventory", label: "Inventory", icon: PackageSearch },
   { href: "/report", label: "Report", icon: FileText },
   { href: "/planner", label: "Planner", icon: BookMarked },
   { href: "/settings", label: "Settings", icon: Settings }

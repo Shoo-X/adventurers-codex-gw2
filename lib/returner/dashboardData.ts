@@ -14,6 +14,7 @@ import {
 import { buildGw2AccountSnapshot } from "@/lib/gw2/normalize";
 import { createDashboardState } from "@/lib/returner/analysis";
 import { analyzeReturnerAccount } from "@/lib/returner/analyze";
+import { buildInventoryDecoderReport } from "@/lib/returner/inventoryDecoder";
 import { mockAccount, mockCharacters, mockItems, mockTokenInfo } from "@/data/mock/gw2";
 import type {
   DashboardState,
@@ -44,6 +45,21 @@ type OptionalData<T> = {
   warning?: string;
 };
 
+const emptyAccount: Gw2Account = {
+  id: "unknown-account",
+  name: "Unknown account",
+  age: 0,
+  world: 0,
+  guilds: [],
+  created: new Date().toISOString(),
+  access: [],
+  commander: false,
+  fractal_level: 0,
+  daily_ap: 0,
+  monthly_ap: 0,
+  wvw_rank: 0
+};
+
 async function readOptional<T>(reader: () => Promise<T>, warning: string): Promise<OptionalData<T>> {
   try {
     return {
@@ -61,7 +77,7 @@ function getInventoryItemIds(items: Array<{ id?: number } | null | undefined>) {
 }
 
 function getCharacterInventory(character: Gw2Character) {
-  return character.bags?.flatMap((bag) => bag.inventory.filter(Boolean) as Gw2InventorySlot[]) ?? [];
+  return character.bags?.flatMap((bag) => (bag?.inventory ?? []).filter(Boolean) as Gw2InventorySlot[]) ?? [];
 }
 
 function getItemIdsFromRawData(rawData: ReturnerRawData) {
@@ -132,10 +148,16 @@ function buildMockRawData(): ReturnerRawData {
     tokenInfo: mockTokenInfo,
     account: mockAccount,
     characters: mockCharacters,
-    bank: [{ id: 19721, count: 18 }],
+    bank: [
+      { id: 19721, count: 18 },
+      { id: 68620, count: 11 },
+      { id: 24570, count: 4 },
+      { id: 999999, count: 1 }
+    ],
     materials: [
       { id: 46747, category: 5, count: 250 },
-      { id: 49424, category: 5, count: 178 }
+      { id: 49424, category: 5, count: 178 },
+      { id: 19721, category: 5, count: 32 }
     ],
     wallet: [
       { id: 1, value: 123456 },
@@ -157,24 +179,26 @@ function buildDashboardStateFromRawData(
   extraWarnings: string[] = []
 ): DashboardState {
   const accountSnapshot = buildGw2AccountSnapshot(rawData);
+  const inventoryDecoder = buildInventoryDecoderReport(rawData, accountSnapshot);
   const returnerReport = analyzeReturnerAccount(accountSnapshot, {
     profile,
     availablePlaytime: playtime
   });
-  const firstCharacterInventory = rawData.characters?.[0] ? getCharacterInventory(rawData.characters[0]) : [];
-  const inventoryPreview = firstCharacterInventory
-    .filter((item): item is Gw2InventorySlot & { id: number } => typeof item.id === "number")
+  const inventoryPreview = inventoryDecoder.items
     .slice(0, 8)
     .map((item) => ({
-      ...item,
-      details: accountSnapshot.itemDetailsById[item.id]
+      id: item.itemId,
+      count: item.quantity,
+      details: accountSnapshot.itemDetailsById[item.itemId]
     }));
 
+  const fallbackAccount = mockMode ? mockAccount : emptyAccount;
   const legacyState = createDashboardState({
     tokenInfo: rawData.tokenInfo,
-    account: rawData.account ?? mockAccount,
+    account: rawData.account ?? fallbackAccount,
     characters: rawData.characters ?? [],
     inventoryPreview,
+    inventoryDecoder,
     profile,
     playtime,
     mockMode

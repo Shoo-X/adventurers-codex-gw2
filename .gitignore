@@ -4,6 +4,8 @@ node_modules
 .next-dev.log
 .next-dev.err.log
 .next-dev.pid
+.next-stabilize-dev.log
+.next-stabilize-dev.err.log
 adventurers-codex-gw2-source-*.zip
 out
 dist

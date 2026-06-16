@@ -16,10 +16,17 @@ export type {
 export type {
   AchievementSummary,
   CharacterRecommendation,
+  DecodedInventoryItem,
   GeneratedSessionPlan,
   Gw2AccountSnapshot,
+  InventoryConfidence,
   InventoryDecisionCategory,
+  InventoryDecoderReport,
+  InventoryDecoderSummary,
   InventoryInsight,
+  InventoryItemSource,
+  InventorySourceType,
+  InventoryStartHereItem,
   MaterialSummary,
   NormalizedCharacterSummary,
   ReturnerAvailableTime,
@@ -32,7 +39,7 @@ export type {
 } from "@/types/returner";
 
 import type { Gw2Account, Gw2ApiTokenInfo, Gw2Character, Gw2InventoryItem, Gw2ItemDetails } from "@/lib/gw2/types";
-import type { Gw2AccountSnapshot, ReturnerReport } from "@/types/returner";
+import type { Gw2AccountSnapshot, InventoryDecoderReport, ReturnerReport } from "@/types/returner";
 
 export type ReturnerProfile =
   | "years-away"
@@ -74,6 +81,7 @@ export type DashboardState = {
   account: Gw2Account;
   characters: Gw2Character[];
   inventoryPreview: Array<Gw2InventoryItem & { details?: Gw2ItemDetails }>;
+  inventoryDecoder?: InventoryDecoderReport;
   accountSnapshot?: Gw2AccountSnapshot;
   returnerReport?: ReturnerReport;
   profile: ReturnerProfile;
@@ -83,4 +91,11 @@ export type DashboardState = {
   dismissedConcerns: string[];
   updatedAt: string;
   mockMode: boolean;
+};
+
+export type DashboardNotes = {
+  sessionReflection: string;
+  thingsIForgot: string;
+  thingsToLookUp: string;
+  goalsForNextSession: string;
 };

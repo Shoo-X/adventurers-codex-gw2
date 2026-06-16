@@ -16,6 +16,22 @@ export function useDashboardState() {
 
     if (storedState) {
       setState(storedState);
+      if (!storedState.accountSnapshot || !storedState.returnerReport || !storedState.inventoryDecoder) {
+        const apiKey = getApiKeyLocally();
+        buildDashboardData({
+          apiKey,
+          profile: storedState.profile,
+          playtime: storedState.playtime,
+          forceMock: storedState.mockMode || !apiKey
+        })
+          .then((upgradedState) => {
+            saveDashboardState(upgradedState);
+            setState(upgradedState);
+          })
+          .catch(() => {
+            setError("Saved dashboard data could not be refreshed. Continue in demo mode or re-run setup.");
+          });
+      }
       return;
     }
 
@@ -34,7 +50,6 @@ export function useDashboardState() {
         apiKey,
         profile: options?.profile ?? state.profile,
         playtime: options?.playtime ?? state.playtime,
-        tokenInfo: state.tokenInfo,
         forceMock: options?.forceMock ?? !apiKey
       });
 

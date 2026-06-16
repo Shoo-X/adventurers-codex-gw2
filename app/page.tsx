@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Compass, ShieldCheck, Sparkles } from "lucide-react";
 import { FeaturePill } from "@/components/feature-pill";
+import { PublicSafetyBanner } from "@/components/public-safety-banner";
 import { SectionCard } from "@/components/section-card";
 
 export default function LandingPage() {
@@ -24,6 +25,7 @@ export default function LandingPage() {
               inventory, currencies, unfinished progress, and tonight&apos;s best next step.
             </p>
           </div>
+          <PublicSafetyBanner />
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/setup"
@@ -36,7 +38,7 @@ export default function LandingPage() {
               href="/dashboard"
               className="inline-flex items-center justify-center rounded-md border border-parchment/18 px-5 py-3 font-semibold text-parchment transition hover:border-umber/50 hover:bg-umber/10"
             >
-              View mock dashboard
+              Try Demo Mode
             </Link>
           </div>
         </div>
@@ -51,6 +53,7 @@ export default function LandingPage() {
               <FeaturePill icon={ShieldCheck} title="Official API only" text="No game automation, overlays, memory reading, or gameplay interaction." />
               <FeaturePill icon={BookOpenCheck} title="Explain what matters" text="Turn old inventory piles and half-finished goals into plain-language guidance." />
               <FeaturePill icon={Compass} title="Plan one session" text="Pick a returner profile and available playtime, then get a focused route." />
+              <FeaturePill icon={Sparkles} title="No key required" text="Public demo visitors can explore mock data before deciding whether to use a real API key." />
             </div>
           </div>
         </SectionCard>

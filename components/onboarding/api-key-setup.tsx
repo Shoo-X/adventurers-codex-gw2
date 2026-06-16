@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { PublicSafetyBanner } from "@/components/public-safety-banner";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status-badge";
 import { maskApiKey, validateApiKey } from "@/lib/gw2/api";
@@ -106,6 +107,7 @@ export function ApiKeySetup() {
         title="Start with your API key, or explore in mock mode"
         description="Returner Mode uses only the official Guild Wars 2 API. It does not automate gameplay, inspect the game client, or interact with your account outside read-only API requests."
       />
+      <PublicSafetyBanner />
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <SectionCard className="p-5 sm:p-6">
@@ -171,11 +173,23 @@ export function ApiKeySetup() {
                 onClick={continueMockMode}
                 className="rounded-md border border-parchment/18 px-5 py-3 font-semibold text-parchment transition hover:border-umber/50 hover:bg-umber/10"
               >
-                Continue in mock mode
+                Try Demo Mode
               </button>
             </div>
 
-            {status === "invalid" && <p className="text-sm text-ember">{error}</p>}
+            {status === "invalid" && (
+              <div className="rounded-md border border-ember/24 bg-ember/10 p-4 text-sm leading-6 text-parchment/72">
+                <p className="font-semibold text-ember">GW2 API data could not be loaded.</p>
+                <p className="mt-1">{error}</p>
+                <button
+                  type="button"
+                  onClick={continueMockMode}
+                  className="mt-3 rounded-md border border-parchment/18 px-4 py-2 font-semibold text-parchment transition hover:border-umber/50 hover:bg-umber/10"
+                >
+                  Continue safely in Demo Mode
+                </button>
+              </div>
+            )}
             {status === "valid" && (
               <div className="rounded-md border border-moss/30 bg-moss/10 p-4">
                 <div className="flex items-center gap-2 text-moss">
@@ -252,10 +266,13 @@ export function ApiKeySetup() {
                 })}
               </div>
               {tokenInfo && missingRecommendedPermissions.length > 0 && (
-                <p className="mt-3 text-sm leading-6 text-parchment/58">
-                  Missing recommended permissions: {missingRecommendedPermissions.join(", ")}. The app will still use
-                  whatever data is available.
-                </p>
+                <div className="mt-3 rounded-md border border-umber/24 bg-umber/10 p-3 text-sm leading-6 text-parchment/70">
+                  <p className="font-semibold text-parchment">Some recommended permissions are missing.</p>
+                  <p className="mt-1">
+                    Missing: {missingRecommendedPermissions.join(", ")}. The public demo dashboard will still load and
+                    explain which sections have limited data.
+                  </p>
+                </div>
               )}
             </div>
 
